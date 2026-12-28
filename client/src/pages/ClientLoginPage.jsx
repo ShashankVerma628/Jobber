@@ -1,12 +1,10 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Navigate, NavLink } from "react-router-dom";
 import { AuthClientForm } from "../components";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useAppContext } from "../context/appContext";
 
 const ClientLoginPage = () => {
   const [signUp, setSignup] = useState(false);
-
-  const navigate = useNavigate();
 
   const {
     authClientFormData,
@@ -51,47 +49,25 @@ const ClientLoginPage = () => {
     }
   };
 
-  useEffect(() => {
-    if (user) {
-      setTimeout(() => {
-        navigate("/client/dashboard");
-      }, 3000);
-    }
-  }, [user]);
+  if (user) {
+    const home = user.userRole === "client" ? "/client/dashboard" : "/dashboard";
+    return <Navigate to={home} replace />;
+  }
 
   return (
-    <div className="page-wrapper wrapper">
-      <div className="login-page-container">
-        <div className="options-wrapper">
-          <h3>Log In as</h3>
-          <ul className="options-container">
-            <li className="options active">
-              <Link to="/client/login" className="options-link">
-                Client
-              </Link>
-            </li>
-            <li className="options">
-              <Link to="/login" className="options-link">
-                Candidate
-              </Link>
-            </li>
-          </ul>
-        </div>
-        <AuthClientForm handleSubmit={handleSubmit} signUp={signUp} />
-        <div className="change-auth-container">
-          <p>
-            {signUp
-              ? "Already have an account ?  "
-              : "Don't have an account ?  "}
-            <button
-              className="change-auth-btn"
-              onClick={() => setSignup((prev) => !prev)}
-            >
-              {signUp ? "Sign In" : "Sign Up"}
-            </button>
-          </p>
-        </div>
+    <div className="page auth-page">
+      <h1>{signUp ? "Create your account" : "Log in"}</h1>
+      <div className="role-switch">
+        <NavLink to="/login">I'm looking for a job</NavLink>
+        <NavLink to="/client/login">I'm hiring</NavLink>
       </div>
+      <AuthClientForm handleSubmit={handleSubmit} signUp={signUp} />
+      <p className="auth-switch">
+        {signUp ? "Already have an account?" : "New to Jobber?"}{" "}
+        <button type="button" onClick={() => setSignup((prev) => !prev)}>
+          {signUp ? "Log in" : "Create an account"}
+        </button>
+      </p>
     </div>
   );
 };

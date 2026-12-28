@@ -1,34 +1,35 @@
-import { Header, Footer, AllJobs, AddJob, ClientStats, EditJob, AllCandidateJobs, SavedJobs, CandidateProfile } from "./components";
+import { Alert, Header, Footer, AllJobs, AddJob, ClientStats, EditJob, AllCandidateJobs, SavedJobs, CandidateProfile } from "./components";
 import { JobSearchPage, ClientLoginPage, ErrorPage, CandidateLoginPage, IntroPage, ClientSharedLayout, JobDetailsPage, CandidateSharedLayout, CandidateProfilePage } from "./pages";
 
-import ProtectedClientRoute from "./utils/ProtectedClientRoute";
-import ProtectedCandidateRoute from "./utils/ProtectedCandidateRoute";
+import RequireRole from "./utils/RequireRole";
 
 import { BrowserRouter, Routes, Route } from "react-router-dom"
 
 function App() {
   return (
-    <div className="wrapper">
+    <div className="app">
       <BrowserRouter>
         <Header />
+        <Alert />
+        <main>
         <Routes>
           <Route path="/" element={<JobSearchPage />} />
           <Route path="/login" element={<CandidateLoginPage />} />
           <Route path="/client/login" element={<ClientLoginPage />} />
           <Route path="/why-jobber" element={<IntroPage />} />
           <Route path="/dashboard/" element={
-            <ProtectedCandidateRoute>
+            <RequireRole role="candidate">
               <CandidateSharedLayout />
-            </ProtectedCandidateRoute>
+            </RequireRole>
           }>
             <Route index element={<AllCandidateJobs />} />
             <Route path="saved-jobs" element={<SavedJobs />} />
             <Route path="profile" element={<CandidateProfile />} />
           </Route>
           <Route path="/client/dashboard/" element={
-            <ProtectedClientRoute>
+            <RequireRole role="client">
               <ClientSharedLayout />
-            </ProtectedClientRoute>
+            </RequireRole>
           }>
             <Route index element={<ClientStats />} />
             <Route path="all-jobs" element={<AllJobs />} />
@@ -39,9 +40,8 @@ function App() {
           <Route path="/profile/:candidateId" element={<CandidateProfilePage />} />
           <Route path="*" element={<ErrorPage />} />
         </Routes>
+        </main>
         <Footer />
-        <Routes>
-        </Routes>
       </BrowserRouter>
     </div>
   );

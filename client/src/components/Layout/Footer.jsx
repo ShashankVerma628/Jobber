@@ -1,38 +1,17 @@
-import LogoImage from "../../assets/favicon-32x32.png";
-import { FaPhoneAlt } from "react-icons/fa";
+import { Link } from "react-router-dom";
 
-import SocialMedia from "./SocialMedia";
-
-const Footer = () => {
-  return (
-    <footer className="footer-wrapper">
-      <div className="footer-container">
-        <SocialMedia />
-        <div className="support-container">
-          <h3>Candidate Support</h3>
-          <div className="contact-list-container">
-            <a className="contact-link" href="tel:+7054654453">
-              <FaPhoneAlt /> <span>+91 7017293453</span>
-            </a>
-            <a className="contact-link" href="tel:+70145543453">
-              <FaPhoneAlt /> <span>+91 7017293453</span>
-            </a>
-            <a className="contact-link" href="tel:+701465465453">
-              <FaPhoneAlt /> <span>+91 7017293453</span>
-            </a>
-          </div>
-        </div>
-        <div className="copyrights-container">
-          <div className="logo">
-            <img src={LogoImage} alt="" />
-          </div>
-          <div className="copyright-text">
-            &copy; Copyright 2023 - Jobber.com. All rights reserved.
-          </div>
-        </div>
-      </div>
-    </footer>
-  );
-};
+const Footer = () => (
+  <footer className="site-footer">
+    <div className="site-footer-inner">
+      <p>&copy; {new Date().getFullYear()} Jobber</p>
+      <nav aria-label="Footer">
+        <Link to="/">Find a job</Link>
+        <Link to="/why-jobber">Why Jobber</Link>
+        <Link to="/client/login">Post a job</Link>
+        <a href="tel:+917017293453">Support: +91 70172 93453</a>
+      </nav>
+    </div>
+  </footer>
+);
 
 export default Footer;

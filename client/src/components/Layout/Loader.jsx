@@ -1,12 +1,8 @@
-const Loader = () => {
-  return (
-    <div className="lds-ring">
-      <div></div>
-      <div></div>
-      <div></div>
-      <div></div>
-    </div>
-  );
-};
+const Loader = ({ text = "Loading…" }) => (
+  <div className="loader" role="status">
+    <span className="loader-ring" />
+    {text}
+  </div>
+);
 
 export default Loader;

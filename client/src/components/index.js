@@ -10,8 +10,7 @@ import AddJob from "./Client/AddJob";
 import AllJobs from "./Client/AllJobs";
 import JobDetails from "./JobDetails";
 import ClientStats from "./Client/ClientStats";
-import SmallSidebar from "./Layout/SmallSidebar";
-import BigSidebar from "./Layout/BigSidebar";
+import DashboardNav from "./Layout/DashboardNav";
 import EditJob from "./Client/EditJob";
 import JobsList from "./JobsList";
 import AuthClientForm from "./Form/AuthClientForm";
@@ -22,4 +21,4 @@ import AllCandidateJobs from "./Candidate/AllCandidateJobs";
 import Applicant from "./Applicant";
 import Stats from "./Stats";
 
-export { Footer, JobsList, Header, Logo, Loader, EditJob, FormInput, FormButton, Alert, AuthForm, AddJob, AllJobs, JobDetails, ClientStats, SmallSidebar, BigSidebar, AuthClientForm, ClientDetails, AllCandidateJobs, SavedJobs, CandidateProfile, Applicant, Stats };
+export { Footer, DashboardNav, JobsList, Header, Logo, Loader, EditJob, FormInput, FormButton, Alert, AuthForm, AddJob, AllJobs, JobDetails, ClientStats, AuthClientForm, ClientDetails, AllCandidateJobs, SavedJobs, CandidateProfile, Applicant, Stats };

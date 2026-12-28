@@ -1,4 +1,4 @@
-import { initialState, initialAuthFormData, initialAuthClientFormData, initialJobFormData } from "./appContext";
+import { profileFormData, initialAuthFormData, initialAuthClientFormData, initialJobFormData } from "./appContext";
 
 import {
     CLEAR_ALERT,
@@ -36,7 +36,7 @@ const reducer = (state, action) => {
             ...state,
             showAlert: true,
             alertType: "danger",
-            alertText: "Please provide all values"
+            alertText: "Please fill in every field."
         }
     }
 
@@ -90,7 +90,7 @@ const reducer = (state, action) => {
             isLoading: false,
             showAlert: true,
             alertType: "danger",
-            alertText: action.payload.message,
+            alertText: action.payload?.message || "Something went wrong. Please try again.",
         }
     }
 
@@ -102,23 +102,25 @@ const reducer = (state, action) => {
             isLoading: false,
             showAlert: true,
             alertType: "success",
-            alertText: "Candidate Registration Successful, Redirecting...",
+            alertText: "Your account is ready.",
             user: action.payload.user,
             token: action.payload.token,
-            authFormData: initialAuthFormData
+            authFormData: initialAuthFormData,
+            candidateProfileData: profileFormData(action.payload.user)
         }
     }
 
     if (action.type === CANDIDATE_LOGIN_SUCCESS) {
         return {
             ...state,
-            isLoading: true,
+            isLoading: false,
             showAlert: true,
             alertType: "success",
-            alertText: "Login Successful, Redirecting...",
+            alertText: "You are logged in.",
             user: action.payload.user,
             token: action.payload.token,
-            authFormData: initialAuthFormData
+            authFormData: initialAuthFormData,
+            candidateProfileData: profileFormData(action.payload.user)
         }
     }
 
@@ -129,7 +131,7 @@ const reducer = (state, action) => {
             isLoading: false,
             showAlert: true,
             alertType: "success",
-            alertText: "Client Registration Successful, Redirecting...",
+            alertText: "Your account is ready.",
             user: action.payload.user,
             token: action.payload.token,
             authClientFormData: initialAuthClientFormData
@@ -142,7 +144,7 @@ const reducer = (state, action) => {
             isLoading: false,
             showAlert: true,
             alertType: "success",
-            alertText: "Login Successful, Redirecting...",
+            alertText: "You are logged in.",
             user: action.payload.user,
             token: action.payload.token,
             authClientFormData: initialAuthClientFormData
@@ -155,7 +157,7 @@ const reducer = (state, action) => {
             isLoading: false,
             showAlert: true,
             alertType: "success",
-            alertText: "You have been logged out...",
+            alertText: "You are logged out.",
             user: null,
             token: null
         }
@@ -167,7 +169,7 @@ const reducer = (state, action) => {
             isLoading: false,
             showAlert: true,
             alertType: "success",
-            alertText: "Job has been created.",
+            alertText: "Job posted.",
             jobFormData: initialJobFormData
         }
     }
@@ -179,7 +181,7 @@ const reducer = (state, action) => {
             showAlert: true,
             alertType: "success",
             isEditJob: false,
-            alertText: "Job has been edited",
+            alertText: "Changes saved.",
             jobFormData: initialJobFormData
         }
     }
@@ -190,7 +192,7 @@ const reducer = (state, action) => {
             isLoading: false,
             showAlert: true,
             alertType: "success",
-            alertText: "Job has been deleted"
+            alertText: "Job deleted."
         }
     }
 
@@ -209,7 +211,6 @@ const reducer = (state, action) => {
         return {
             ...state,
             isLoading: false,
-            showAlert: false,
             allJobs: action.payload.jobs,
             allJobsCount: action.payload.count
         }
@@ -237,7 +238,8 @@ const reducer = (state, action) => {
             isLoading: false,
             showAlert: true,
             alertType: "success",
-            alertText: "You have successfully applied for this job!"
+            alertText: "Application sent.",
+            singleJob: action.payload.job
         }
     }
 
@@ -256,7 +258,8 @@ const reducer = (state, action) => {
             isLoading: false,
             showAlert: true,
             alertType: "success",
-            alertText: "Job has been saved",
+            alertText: action.payload.saved ? "Job saved." : "Job removed from your saved jobs.",
+            singleJob: action.payload.job
         }
     }
 
@@ -282,17 +285,21 @@ const reducer = (state, action) => {
             isLoading: false,
             showAlert: true,
             alertType: "success",
-            alertText: "Profile has been updated successfully",
+            alertText: "Profile saved.",
+            user: action.payload,
+            candidateProfileData: profileFormData(action.payload)
         }
     }
 
     if (action.type === GET_CANDIDATE_PROFILE_DATA_SUCCESS) {
         return {
             ...state,
-            isLoading: false,
+            isLoading: Boolean(action.payload.loading),
             candidateData: action.payload.candidate
         }
     }
+
+    return state;
 }
 
 export default reducer;

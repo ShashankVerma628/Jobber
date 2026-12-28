@@ -1,11 +1,9 @@
 import { Link } from "react-router-dom";
 
-const Logo = () => {
-  return (
-    <Link className="logo header-logo" to="/">
-      Jobber<span>.com</span>
-    </Link>
-  );
-};
+const Logo = () => (
+  <Link className="logo" to="/">
+    Jobber
+  </Link>
+);
 
 export default Logo;

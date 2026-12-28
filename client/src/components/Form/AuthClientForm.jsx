@@ -1,6 +1,5 @@
 import FormInput from "./FormInput";
 import FormButton from "./FormButton";
-import Alert from "../Alert";
 
 import { useAppContext } from "../../context/appContext";
 
@@ -14,21 +13,17 @@ const AuthClientForm = ({ handleSubmit, signUp }) => {
     });
   };
   return (
-    <div className="form-wrapper">
-      <Alert />
-      <form className="form-container" onSubmit={handleSubmit}>
+      <form className="form" onSubmit={handleSubmit}>
         {signUp && (
-          <div className="name-container">
+          <div className="form-row">
             <FormInput
-              width="half"
-              labelText="First Name"
+              labelText="First name"
               name="firstName"
               onInputChange={handleInputChange}
               value={authClientFormData?.firstName}
             />
             <FormInput
-              width="half"
-              labelText="Last Name"
+              labelText="Last name"
               name="lastName"
               onInputChange={handleInputChange}
               value={authClientFormData?.lastName}
@@ -36,7 +31,7 @@ const AuthClientForm = ({ handleSubmit, signUp }) => {
           </div>
         )}
         <FormInput
-          labelText="Email Address"
+          labelText="Email"
           name="email"
           type="email"
           onInputChange={handleInputChange}
@@ -51,16 +46,15 @@ const AuthClientForm = ({ handleSubmit, signUp }) => {
         />
         {signUp && (
           <FormInput
-            labelText="Company Name"
+            labelText="Company name"
             name="company"
-            type="company"
+            type="text"
             onInputChange={handleInputChange}
             value={authClientFormData?.company}
           />
         )}
-        <FormButton type="submit" text={signUp ? "Register" : "Login"} />
+        <FormButton type="submit" text={signUp ? "Create account" : "Log in"} />
       </form>
-    </div>
   );
 };
 

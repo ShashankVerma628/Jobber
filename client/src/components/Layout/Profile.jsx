@@ -1,78 +1,57 @@
-import { useAppContext } from "../../context/appContext";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { FaAngleUp, FaAngleDown } from "react-icons/fa";
-import { useState } from "react";
+import { FaAngleDown } from "react-icons/fa";
+import { useAppContext } from "../../context/appContext";
 
 const Profile = () => {
   const { user, logoutUser } = useAppContext();
-  const [isActive, setIsActive] = useState(false);
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef(null);
+  const isClient = user?.userRole === "client";
 
-  const handleLogout = () => {
-    setIsActive(!isActive);
-    logoutUser();
-  };
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (e) => {
+      if (!menuRef.current?.contains(e.target)) setOpen(false);
+    };
+    const closeOnEscape = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
 
   return (
-    <div className="profile-container">
-      <div
-        className="profile"
-        onClick={() => setIsActive((prevState) => !prevState)}
+    <div className="account" ref={menuRef}>
+      <button
+        type="button"
+        className="account-button"
+        aria-expanded={open}
+        aria-label={`Account menu for ${user?.name}`}
+        onClick={() => setOpen(!open)}
       >
-        <span className="profile-name">{user?.name.charAt(0)}</span>
-        <span className="profile-full-name">{user?.name}</span>
-        {isActive ? <FaAngleUp /> : <FaAngleDown />}
-      </div>
-      <div className={isActive ? "profile-body active" : "profile-body"}>
-        <ul className="profile-body-list">
-          <li className="profile-body-list-item">
-            {user?.userRole === "candidate" && (
-              <Link
-                className="profile-body-link"
-                to="/dashboard"
-                onClick={() => setIsActive(!isActive)}
-              >
-                Dashboard
-              </Link>
-            )}
-            {user?.userRole === "client" && (
-              <Link
-                to="/client/dashboard"
-                className="profile-body-link"
-                onClick={() => setIsActive(!isActive)}
-              >
-                Dashboard
-              </Link>
-            )}
-          </li>
-          <li className="profile-body-list-item">
-            {user?.userRole === "candidate" && (
-              <Link
-                className="profile-body-link"
-                to="/dashboard/profile"
-                onClick={() => setIsActive(!isActive)}
-              >
-                Profile
-              </Link>
-            )}
-            {user?.userRole === "client" && (
-              <Link
-                to="/client/profile"
-                className="profile-body-link"
-                onClick={() => setIsActive(!isActive)}
-              >
-                Profile
-              </Link>
-            )}
-          </li>
-          <li className="profile-body-list-item">
-            <button onClick={handleLogout} className="profile-body-link">
-              {" "}
-              Logout
-            </button>
-          </li>
-        </ul>
-      </div>
-      <li className="profile-body-list-item"></li>
+        <span className="account-name">{user?.name}</span>
+        <FaAngleDown aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="account-menu">
+          <Link to={isClient ? "/client/dashboard" : "/dashboard"} onClick={() => setOpen(false)}>
+            Dashboard
+          </Link>
+          {!isClient && (
+            <Link to="/dashboard/profile" onClick={() => setOpen(false)}>
+              Profile
+            </Link>
+          )}
+          <button type="button" onClick={logoutUser}>
+            Log out
+          </button>
+        </div>
+      )}
     </div>
   );
 };
