@@ -1,36 +1,32 @@
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
 import { useAppContext } from "../../context/appContext";
 import Loader from "../Layout/Loader";
 import JobsList from "../JobsList";
 
 const AllJobs = () => {
-  const { isLoading, getJobs, clientJobs, clientJobsCount } = useAppContext();
+  const { isLoading, getJobs, clientJobs } = useAppContext();
 
   useEffect(() => {
     getJobs();
-  }, [clientJobsCount]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  if (isLoading) {
-    return (
-      <div
-        className="page-wrapper"
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <Loader />
-      </div>
-    );
-  } else {
-    return (
-      <div className="job-search-page-wrapper">
-        <h2 className="total-jobs">{clientJobsCount} Jobs Found</h2>
-        <JobsList jobs={clientJobs} />
-      </div>
-    );
-  }
+  return (
+    <>
+      <h1>Your jobs</h1>
+      {clientJobs.length > 0 && <JobsList jobs={clientJobs} />}
+      {clientJobs.length === 0 && isLoading && <Loader text="Loading jobs…" />}
+      {clientJobs.length === 0 && !isLoading && (
+        <div className="empty">
+          <h2>You haven't posted a job yet</h2>
+          <Link className="btn" to="/client/dashboard/add-job">
+            Post a job
+          </Link>
+        </div>
+      )}
+    </>
+  );
 };
 
 export default AllJobs;

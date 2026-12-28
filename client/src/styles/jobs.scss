@@ -1,0 +1,258 @@
+.search-band {
+    color: $white;
+    background-color: $green;
+
+    h1 {
+        font-size: clamp(30px, 5vw, 42px);
+        letter-spacing: -0.02em;
+    }
+}
+
+.search-band-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 40px 20px 36px;
+}
+
+.search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: 14px;
+    margin-top: 20px;
+
+    input,
+    select {
+        color: $ink;
+        border-color: $white;
+    }
+
+    :focus-visible {
+        outline-color: $yellow;
+    }
+
+    @media (max-width: $sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.results-count {
+    margin-bottom: 12px;
+    color: $muted;
+}
+
+.jobs-list {
+    background-color: $white;
+    border: 1px solid $line;
+    border-radius: 6px;
+
+    h1 + & {
+        margin-top: 20px;
+    }
+}
+
+.job-row {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px 32px;
+    padding: 20px 22px;
+
+    & + & {
+        border-top: 1px solid $line;
+    }
+
+    &:hover h2 a {
+        text-decoration: underline;
+    }
+
+    h2 a {
+        text-decoration: none;
+        overflow-wrap: anywhere;
+
+        // Makes the whole row open the job
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+        }
+    }
+
+    @media (max-width: $sm) {
+        flex-direction: column;
+        padding: 18px 16px;
+    }
+}
+
+.job-row-main {
+    min-width: 0;
+}
+
+.job-row-side {
+    flex: none;
+    max-width: 240px;
+    text-align: right;
+
+    @media (max-width: $sm) {
+        max-width: none;
+        text-align: left;
+    }
+}
+
+.job-row-actions {
+    position: relative;
+    display: inline-flex;
+    gap: 18px;
+    margin-top: 10px;
+
+    a,
+    button {
+        padding: 4px 0;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        background: none;
+        border: 0;
+        cursor: pointer;
+    }
+
+    button {
+        color: $red;
+    }
+}
+
+.company {
+    font-weight: 500;
+}
+
+.job-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-top: 6px;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    svg {
+        flex: none;
+        font-size: 14px;
+        color: $muted;
+    }
+}
+
+.job-skills {
+    margin-top: 6px;
+    font-size: 15px;
+    color: $muted;
+}
+
+.salary {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.posted {
+    font-size: 15px;
+    color: $muted;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 16px;
+}
+
+.job-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 20px;
+    align-items: start;
+
+    article,
+    aside {
+        padding: 28px;
+        background-color: $white;
+        border: 1px solid $line;
+        border-radius: 6px;
+    }
+
+    article > h2 {
+        margin: 32px 0 8px;
+    }
+
+    aside {
+        position: sticky;
+        top: 20px;
+        padding: 22px;
+
+        .salary {
+            font-size: 21px;
+        }
+    }
+
+    @media (max-width: $md) {
+        grid-template-columns: minmax(0, 1fr);
+
+        article,
+        aside {
+            padding: 20px 16px;
+        }
+
+        // Salary and the apply button come before a long description
+        aside {
+            position: static;
+            order: -1;
+        }
+    }
+}
+
+.job-description {
+    max-width: 68ch;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.job-actions {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.posted-by {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid $line;
+
+    h2 {
+        font-size: 17px;
+    }
+}
+
+.skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    li {
+        padding: 3px 10px;
+        font-size: 16px;
+        background-color: $page;
+        border-radius: 4px;
+    }
+}
+
+.applicant {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 20px;
+    padding: 14px 0;
+    border-top: 1px solid $line;
+}
+
+.applicant-actions {
+    display: flex;
+    gap: 10px;
+}

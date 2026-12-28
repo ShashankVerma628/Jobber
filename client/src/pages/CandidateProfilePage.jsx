@@ -1,188 +1,117 @@
-import { useEffect } from "react";
-import { useAppContext } from "../context/appContext";
-import {
-  FaBriefcase,
-  FaEnvelope,
-  FaGithub,
-  FaHome,
-  FaLinkedin,
-  FaPhone,
-  FaTwitter,
-} from "react-icons/fa";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import moment from "moment";
+import { Loader } from "../components";
+import { useAppContext } from "../context/appContext";
+import { cleanList, externalLink } from "../utils/format";
+
+const years = ({ startDate, endDate }) =>
+  `${moment(startDate).format("MMM YYYY")} to ${endDate ? moment(endDate).format("MMM YYYY") : "now"}`;
+
+const History = ({ title, items, nameKey }) =>
+  items?.length > 0 && (
+    <section>
+      <h2>{title}</h2>
+      {items.map((item) => (
+        <div className="history-item" key={item._id}>
+          <h3>{item[nameKey]}</h3>
+          <p className="muted">{years(item)}</p>
+          <p>{item.description}</p>
+        </div>
+      ))}
+    </section>
+  );
+
+const Tags = ({ title, items }) =>
+  cleanList(items).length > 0 && (
+    <section>
+      <h2>{title}</h2>
+      <ul className="skills">
+        {cleanList(items).map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </section>
+  );
 
 const CandidateProfilePage = () => {
-  const { getCandidateProfileData, candidateData } = useAppContext();
-
+  const { isLoading, getCandidateProfileData, candidateData } = useAppContext();
   const { candidateId } = useParams();
+  const [requested, setRequested] = useState(false);
 
   useEffect(() => {
     getCandidateProfileData(candidateId);
-  }, []);
-  return (
-    <div className="page-wrapper wrapper">
-      <div className="resume-container">
-        <div className="box-shadow resume-cover">
-          <div className="profile-container">
-            <div className="profile-image">{candidateData?.name.charAt(0)}</div>
-            <div className="profile-name">{candidateData?.name}</div>
-          </div>
-          <div className="resume-cover-details">
-            <div className="details">
-              <div>
-                <FaBriefcase />
-                <span className="details-data">{candidateData?.title}</span>
-              </div>
-              <div>
-                <FaHome />
-                <span className="details-data">{candidateData?.address}</span>
-              </div>
-              <div>
-                <FaEnvelope />
-                <span className="details-data">{candidateData?.email}</span>
-              </div>
-              <div>
-                <FaPhone />
-                <span className="details-data">
-                  {candidateData?.contactNumber}
-                </span>
-              </div>
-            </div>
-            <div className="perks-container">
-              <h3>Skills</h3>
-              <ul className="perks-list">
-                {candidateData?.skills.map((skill) => (
-                  <span className="perk">{skill}</span>
-                ))}
-              </ul>
-            </div>
-            <div className="perks-container">
-              <h3>Languages</h3>
-              <ul className="perks-list">
-                {candidateData?.languages.map((lang) => (
-                  <li className="perk lang">{lang}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="social-links-container">
-              <h3>Social Links</h3>
-              <ul className="social-list">
-                <li className="social-item">
-                  <a
-                    className="social-link"
-                    href={candidateData?.linkedinLink}
-                    target="_blank"
-                  >
-                    <FaLinkedin size={40} />
-                  </a>
-                </li>
-                <li className="social-item">
-                  <a
-                    className="social-link"
-                    href={candidateData?.githubLink}
-                    target="_blank"
-                  >
-                    <FaGithub size={40} />
-                  </a>
-                </li>
-                <li className="social-item">
-                  <a
-                    className="social-link"
-                    href={candidateData?.twitterLink}
-                    target="_blank"
-                  >
-                    <FaTwitter size={40} />
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        <div className="resume-detailed">
-          <div className="box-shadow resume-exp">
-            <div className="header">
-              <h1>
-                <i className="fas fa-briefcase"></i>Work Experience
-              </h1>
-            </div>
-            <div className="work">
-              <h2>Front End Developer / w3schools.com</h2>
-              <div className="date">
-                <p>
-                  {" "}
-                  <i className="fas fa-calendar-alt"></i> Jan 2015-{" "}
-                  <span className="current">current</span>
-                </p>
-              </div>
-              <p>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit. Ullam
-                quo nam ipsam eum odit quod at, doloremque est similique veniam.
-              </p>
-            </div>
+    setRequested(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [candidateId]);
 
-            <div className="work">
-              <h2>Graphic Developer | anything.com</h2>
-              <div className="date">
-                <p>
-                  {" "}
-                  <i className="fas fa-calendar-alt"></i> Mar 2012 - Dec 2014
-                </p>
-              </div>
-              <p>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit. Ullam
-                quo nam ipsam eum odit quod at, doloremque est similique veniam.
-              </p>
-            </div>
+  const candidate = candidateData?._id === candidateId ? candidateData : null;
 
-            <div className="work">
-              <h2>Graphic Designer /something.com</h2>
-              <div className="date">
-                <p>
-                  <i className="fas fa-calendar-alt"></i>Jun 2010 - Mar 2012
-                </p>
-              </div>
-              <p>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit. Ullam
-                quo nam ipsam eum odit quod at, doloremque est similique veniam.
-              </p>
-            </div>
+  if (!candidate) {
+    return (
+      <div className="page">
+        {isLoading || !requested ? (
+          <Loader text="Loading profile…" />
+        ) : (
+          <div className="empty">
+            <h1>We couldn't open this profile</h1>
+            <p>It may have been removed. Check the link and try again.</p>
           </div>
-          <div className="box-shadow resume-edu">
-            <h1>
-              <i className="fas fa-ribbon"></i>Education
-            </h1>
-
-            <div className="edu">
-              <h2>W3schools.com</h2>
-              <p>
-                <i className="fas fa-calendar-alt"></i>Forever
-              </p>
-              <p>Web Development! All need to know in one place</p>
-            </div>
-            <div className="edu">
-              <h2>IEC CET</h2>
-              <p>
-                <i className="fas fa-calendar-alt"></i>2017-2021
-              </p>
-              <p>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit. Ipsa,
-                reiciendis.
-              </p>
-            </div>
-
-            <div className="edu">
-              <h2>Kendriya Vidyalaya</h2>
-              <p>
-                <i className="fas fa-calendar-alt"></i>2015-2017
-              </p>
-              <p>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit. Ipsa,
-                reiciendis.
-              </p>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
+    );
+  }
+
+  const links = [
+    ["GitHub", candidate.githubLink],
+    ["LinkedIn", candidate.linkedinLink],
+    ["Twitter", candidate.twitterLink],
+  ].filter(([, link]) => link);
+
+  return (
+    <div className="page candidate">
+      <h1>{candidate.name}</h1>
+      <p className="company">{candidate.title}</p>
+
+      <dl className="contact">
+        <div>
+          <dt>Email</dt>
+          <dd>
+            <a href={`mailto:${candidate.email}`}>{candidate.email}</a>
+          </dd>
+        </div>
+        {candidate.contactNumber && (
+          <div>
+            <dt>Phone</dt>
+            <dd>
+              <a href={`tel:${candidate.contactNumber}`}>{candidate.contactNumber}</a>
+            </dd>
+          </div>
+        )}
+        {candidate.address && (
+          <div>
+            <dt>Address</dt>
+            <dd>{candidate.address}</dd>
+          </div>
+        )}
+        {links.length > 0 && (
+          <div>
+            <dt>Links</dt>
+            <dd className="contact-links">
+              {links.map(([name, link]) => (
+                <a key={name} href={externalLink(link)} target="_blank" rel="noreferrer">
+                  {name}
+                </a>
+              ))}
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      <Tags title="Skills" items={candidate.skills} />
+      <Tags title="Languages" items={candidate.languages} />
+      <History title="Work experience" items={candidate.workExperience} nameKey="companyName" />
+      <History title="Education" items={candidate.education} nameKey="collegeName" />
     </div>
   );
 };

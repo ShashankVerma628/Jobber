@@ -1,4 +1,4 @@
-import { createContext, useContext, useReducer } from "react";
+import { createContext, useContext, useReducer, useRef } from "react";
 import reducer from "./reducer";
 import axios from "axios";
 
@@ -57,20 +57,25 @@ const initialJobFormData = {
     salary: ""
 };
 
-const initialCandidateProfileData = {
-    name: user?.name || "",
-    title: user?.title || "",
-    email: user?.email || "",
-    workExperience: user?.workExperience || "",
-    education: user?.education || "",
-    skills: user?.skills || "",
-    languages: user?.languages || "",
-    address: user?.address || "",
-    contactNumber: user?.contactNumber || "",
-    githubLink: user?.githubLink || "",
-    twitterLink: user?.twitterLink || "",
-    linkedinLink: user?.linkedinLink || "",
-};
+const profileFormData = (candidate) => ({
+    name: candidate?.name || "",
+    title: candidate?.title || "",
+    email: candidate?.email || "",
+    workExperience: candidate?.workExperience || [],
+    education: candidate?.education || [],
+    skills: candidate?.skills || [],
+    languages: candidate?.languages || [],
+    address: candidate?.address || "",
+    contactNumber: candidate?.contactNumber || "",
+    githubLink: candidate?.githubLink || "",
+    twitterLink: candidate?.twitterLink || "",
+    linkedinLink: candidate?.linkedinLink || "",
+});
+
+// The server sends a message, but a dropped connection has no response at all
+const errorPayload = (error) => ({
+    message: error.response?.data?.message || "Could not reach the server. Check your connection and try again."
+});
 
 const initialState = {
     isLoading: false,
@@ -94,7 +99,7 @@ const initialState = {
     candidateJobsCount: 0,
     savedJobs: [],
     savedJobsCount: 0,
-    candidateProfileData: initialCandidateProfileData,
+    candidateProfileData: profileFormData(user),
     candidateData: null
 };
 
@@ -115,16 +120,6 @@ const AppProvider = ({ children }) => {
         return Promise.reject(error);
     });
 
-    authFetch.interceptors.response.use((response) => {
-        return response;
-    }, (error) => {
-        if (error.response.status === 401) {
-            console.log(error);
-            // logoutUser();
-        }
-        return Promise.reject(error);
-    });
-
     // to display a alert
     const displayAlert = () => {
         dispatch({ type: DISPLAY_ALERT });
@@ -132,8 +127,10 @@ const AppProvider = ({ children }) => {
     }
 
     // to clear a alert
+    const alertTimer = useRef(null);
     const clearAlert = () => {
-        setTimeout(() => {
+        clearTimeout(alertTimer.current);
+        alertTimer.current = setTimeout(() => {
             dispatch({ type: CLEAR_ALERT });
         }, 4000);
     }
@@ -177,7 +174,7 @@ const AppProvider = ({ children }) => {
         } catch (error) {
             dispatch({
                 type: API_REQUEST_ERROR,
-                payload: { message: error.response.data.message }
+                payload: errorPayload(error)
             });
         }
         clearAlert();
@@ -192,7 +189,7 @@ const AppProvider = ({ children }) => {
             addUserToLocalStorage({ user, token });
             dispatch({ type: CANDIDATE_LOGIN_SUCCESS, payload: { user, token } });
         } catch (error) {
-            dispatch({ type: API_REQUEST_ERROR, payload: { message: error.response.data.message } });
+            dispatch({ type: API_REQUEST_ERROR, payload: errorPayload(error) });
         }
         clearAlert();
     }
@@ -206,7 +203,7 @@ const AppProvider = ({ children }) => {
             addUserToLocalStorage({ user, token });
             dispatch({ type: CLIENT_LOGIN_SUCCESS, payload: { user, token } });
         } catch (error) {
-            dispatch({ type: API_REQUEST_ERROR, payload: { message: error.response.data.message } });
+            dispatch({ type: API_REQUEST_ERROR, payload: errorPayload(error) });
         }
         clearAlert();
     }
@@ -223,7 +220,7 @@ const AppProvider = ({ children }) => {
         } catch (error) {
             dispatch({
                 type: API_REQUEST_ERROR,
-                payload: { message: error.response.data.message }
+                payload: errorPayload(error)
             });
         }
         clearAlert();
@@ -250,7 +247,8 @@ const AppProvider = ({ children }) => {
             const { count, jobs } = data;
             dispatch({ type: GET_ALL_JOBS_SUCCESS, payload: { jobs, count } });
         } catch (error) {
-            dispatch({ type: API_REQUEST_ERROR, payload: { message: error.response.data.message } });
+            dispatch({ type: API_REQUEST_ERROR, payload: errorPayload(error) });
+            clearAlert();
         }
     }
 
@@ -262,14 +260,14 @@ const AppProvider = ({ children }) => {
             const { count, jobs } = data;
             let applicantsCount = 0;
             let acceptedApplicantsCount = 0;
-            jobs.map((job) => {
+            jobs.forEach((job) => {
                 applicantsCount += job?.applicants.length;
                 acceptedApplicantsCount += job?.acceptedCandidates.length;
             });
             dispatch({ type: GET_JOBS_SUCCESS, payload: { jobs, count, applicantsCount, acceptedApplicantsCount } });
         } catch (error) {
-            console.log(error);
-            dispatch({ type: API_REQUEST_ERROR, payload: { message: error.response.data.message } });
+            dispatch({ type: API_REQUEST_ERROR, payload: errorPayload(error) });
+            clearAlert();
         }
     }
 
@@ -280,10 +278,9 @@ const AppProvider = ({ children }) => {
         try {
             await authFetch.post("/jobs", newJob);
             getJobs();
-            getAllJobs();
             dispatch({ type: ADD_JOB_SUCCESS });
         } catch (error) {
-            dispatch({ type: API_REQUEST_ERROR, payload: { message: error.response.data.message } });
+            dispatch({ type: API_REQUEST_ERROR, payload: errorPayload(error) });
         }
         clearAlert();
     }
@@ -293,8 +290,10 @@ const AppProvider = ({ children }) => {
         try {
             await authFetch.patch(`/jobs/${jobId}`, job);
             dispatch({ type: EDIT_JOB_SUCCESS });
+            clearAlert();
+            return true;
         } catch (error) {
-            dispatch({ type: API_REQUEST_ERROR, payload: { message: error.response.data.message } });
+            dispatch({ type: API_REQUEST_ERROR, payload: errorPayload(error) });
         }
         clearAlert();
     }
@@ -305,10 +304,9 @@ const AppProvider = ({ children }) => {
         try {
             await authFetch.delete(`/jobs/${jobId}`);
             getJobs();
-            getAllJobs();
             dispatch({ type: DELETE_JOB_SUCCESS });
         } catch (error) {
-            dispatch({ type: API_REQUEST_ERROR, payload: { message: error.response.data.message } });
+            dispatch({ type: API_REQUEST_ERROR, payload: errorPayload(error) });
         }
         clearAlert();
     }
@@ -321,31 +319,30 @@ const AppProvider = ({ children }) => {
             const { job } = data;
             dispatch({ type: GET_SINGLE_JOB_SUCCESS, payload: { job } });
         } catch (error) {
-            dispatch({ type: API_REQUEST_ERROR, payload: { message: error.response.data.message } });
+            dispatch({ type: API_REQUEST_ERROR, payload: errorPayload(error) });
+            clearAlert();
         }
     }
 
     // to get client details
     const getClientDetails = async (clientId) => {
-        dispatch({ type: API_REQUEST_BEGIN });
+        dispatch({ type: GET_CLIENT_DETAILS_SUCCESS, payload: { user: null } });
         try {
             const { data } = await axios.get(`/api/v1/clients/details/${clientId}`);
-            const { user } = data;
-            dispatch({ type: GET_CLIENT_DETAILS_SUCCESS, payload: { user } });
+            dispatch({ type: GET_CLIENT_DETAILS_SUCCESS, payload: { user: data.user } });
         } catch (error) {
-            dispatch({ type: API_REQUEST_ERROR });
+            // the job is still readable without the contact person
         }
-        clearAlert();
     }
 
     // to apply for a job
     const applyForJob = async (jobId) => {
         dispatch({ type: API_REQUEST_BEGIN });
         try {
-            await authFetch.patch(`/jobs/candidate/${jobId}`);
-            dispatch({ type: JOB_APPLY_SUCCESSFUL });
+            const { data } = await authFetch.patch(`/jobs/candidate/${jobId}`);
+            dispatch({ type: JOB_APPLY_SUCCESSFUL, payload: { job: data.job } });
         } catch (error) {
-            dispatch({ type: API_REQUEST_ERROR });
+            dispatch({ type: API_REQUEST_ERROR, payload: errorPayload(error) });
         }
         clearAlert();
     }
@@ -358,7 +355,7 @@ const AppProvider = ({ children }) => {
             const { jobs, count } = data;
             dispatch({ type: GET_CANDIDATE_JOBS_SUCCESS, payload: { jobs, count } });
         } catch (error) {
-            dispatch({ type: API_REQUEST_ERROR, payload: { message: error.response.data.message } });
+            dispatch({ type: API_REQUEST_ERROR, payload: errorPayload(error) });
         }
         clearAlert();
     }
@@ -368,10 +365,10 @@ const AppProvider = ({ children }) => {
         dispatch({ type: API_REQUEST_BEGIN });
         try {
             const { data } = await authFetch.patch(`/jobs/saved-job/${jobId}`);
-            console.log(data);
-            dispatch({ type: SAVE_JOB_SUCCESS });
+            const saved = data.job.likes.includes(state.user?._id);
+            dispatch({ type: SAVE_JOB_SUCCESS, payload: { job: data.job, saved } });
         } catch (error) {
-            dispatch({ type: API_REQUEST_ERROR, payload: { message: error.response.data.message } });
+            dispatch({ type: API_REQUEST_ERROR, payload: errorPayload(error) });
         }
         clearAlert();
     }
@@ -384,7 +381,7 @@ const AppProvider = ({ children }) => {
             const { jobs, count } = data;
             dispatch({ type: GET_SAVED_JOBS_SUCCESS, payload: { jobs, count } });
         } catch (error) {
-            dispatch({ type: API_REQUEST_ERROR });
+            dispatch({ type: API_REQUEST_ERROR, payload: errorPayload(error) });
         }
         clearAlert();
     }
@@ -396,7 +393,7 @@ const AppProvider = ({ children }) => {
             const { applicant } = data;
             return applicant;
         } catch (error) {
-            console.log(error);
+            return null;
         }
     }
 
@@ -407,7 +404,8 @@ const AppProvider = ({ children }) => {
             await authFetch.patch(`/jobs/accept/${jobId}`, { candidateId });
             getSingleJob(jobId);
         } catch (error) {
-            dispatch({ type: API_REQUEST_ERROR, payload: { message: error.response.data.message } });
+            dispatch({ type: API_REQUEST_ERROR, payload: errorPayload(error) });
+            clearAlert();
         }
 
     }
@@ -419,7 +417,8 @@ const AppProvider = ({ children }) => {
             await authFetch.patch(`/jobs/reject/${jobId}`, { candidateId });
             getSingleJob(jobId);
         } catch (error) {
-            dispatch({ type: API_REQUEST_ERROR, payload: { message: error.response.data.message } });
+            dispatch({ type: API_REQUEST_ERROR, payload: errorPayload(error) });
+            clearAlert();
         }
 
     }
@@ -433,7 +432,7 @@ const AppProvider = ({ children }) => {
             localStorage.setItem("user", JSON.stringify(user));
             dispatch({ type: CANDIDATE_EDIT_PROFILE_SUCCESS, payload: user });
         } catch (error) {
-            dispatch({ type: API_REQUEST_ERROR, payload: { message: error.response.data.message } });
+            dispatch({ type: API_REQUEST_ERROR, payload: errorPayload(error) });
         }
         clearAlert();
     }
@@ -442,12 +441,13 @@ const AppProvider = ({ children }) => {
     // to get profile data of a candidate
     const getCandidateProfileData = async (candidateId) => {
         dispatch({ type: API_REQUEST_BEGIN });
+        dispatch({ type: GET_CANDIDATE_PROFILE_DATA_SUCCESS, payload: { candidate: null, loading: true } });
         try {
             const { data } = await axios.get(`/api/v1/candidates/${candidateId}`);
-            const { candidate } = data;
             dispatch({ type: GET_CANDIDATE_PROFILE_DATA_SUCCESS, payload: data });
         } catch (error) {
-            dispatch({ type: API_REQUEST_ERROR, payload: { message: error.response.data.message } });
+            dispatch({ type: API_REQUEST_ERROR, payload: errorPayload(error) });
+            clearAlert();
         }
     }
 
@@ -465,7 +465,6 @@ const AppProvider = ({ children }) => {
         clearJobForm,
         getAllJobs,
         getJobs,
-        logoutUser,
         setAuthClientFormData,
         getSingleJob,
         getClientDetails,
@@ -490,4 +489,4 @@ const useAppContext = () => {
     return useContext(appContext);
 }
 
-export { initialState, AppProvider, useAppContext, initialAuthFormData, initialAuthClientFormData, initialJobFormData, initialCandidateProfileData }; 
+export { AppProvider, useAppContext, initialAuthFormData, initialAuthClientFormData, initialJobFormData, profileFormData }; 

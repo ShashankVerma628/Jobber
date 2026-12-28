@@ -5,103 +5,145 @@
 }
 
 body {
-    font-family: "Roboto", sans-serif;
-    font-weight: 300;
-    overflow-x: hidden;
+    font: 17px/1.55 "Work Sans", Arial, sans-serif;
+    color: $ink;
+    background-color: $page;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+ul {
+    list-style: none;
 }
 
 a {
-    text-decoration: none;
-}
+    color: $green;
+    text-underline-offset: 3px;
 
-.logo {
-    font-family: "Nunito", sans-serif;
-    font-weight: 900;
-    font-style: italic;
-    text-decoration: none;
-    font-size: 1.5rem;
-    color: $primaryColor;
-    margin: 0 0.5em;
-    display: inline-block;
-    span {
-        color: $secondaryColor;
-    }
-    @media (max-width: $md) {
-        font-size: 1rem;
+    &:hover {
+        color: $greenDark;
     }
 }
 
 h1,
 h2,
-h3,
-h4,
-h5,
-h6 {
-    font-family: "Nunito", sans-serif;
-    font-weight: 700;
+h3 {
+    line-height: 1.25;
+    font-weight: 600;
+    text-wrap: balance;
 }
 
-label {
-    font-family: "Nunito", sans-serif;
-    font-weight: 500;
+h1 {
+    font-size: 30px;
 }
 
-ul,
-li {
-    list-style-type: none;
-}
-.link.header-link {
-    color: $secondaryColorDark;
+h2 {
+    font-size: 21px;
 }
 
-.link.header-link:hover {
-    background-color: $secondaryColorLight;
+h3 {
+    font-size: 17px;
 }
 
-.link.header-link.active {
-    background-color: $secondaryColorLight;
-    border-bottom: 2px solid $secondaryColorDark;
+:focus-visible {
+    outline: 3px solid $green;
+    outline-offset: 2px;
 }
 
-.link {
-    text-decoration: none;
-    color: $primaryColor;
+.app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 32px 20px 72px;
+}
+
+.narrow {
+    max-width: 620px;
+}
+
+.muted {
+    color: $muted;
 }
 
 .btn {
-    display: inline-block;
-    padding: 0.5em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 18px;
+    font-weight: 600;
     text-decoration: none;
-    transition: all 0.2s ease-in-out;
-    border: 5px solid $whiteColor;
+    color: $white;
+    background-color: $green;
+    border: 1px solid $green;
+    border-radius: 6px;
     cursor: pointer;
+
+    &:hover {
+        color: $white;
+        background-color: $greenDark;
+    }
+
+    &:disabled {
+        color: $muted;
+        background-color: #dfe7e2;
+        border-color: #dfe7e2;
+        cursor: default;
+    }
 }
 
-.btn.btn-primary {
-    background-color: $primaryColor;
-    border-radius: 5px;
-    color: $whiteColor;
+.btn-plain {
+    color: $green;
+    background-color: $white;
+
+    &:hover {
+        color: $greenDark;
+        background-color: $page;
+    }
 }
 
-.btn.btn-primary:hover {
-    border: 5px solid $primaryColorLight;
+.empty {
+    padding-block: 48px;
+
+    h1,
+    h2 {
+        margin-bottom: 8px;
+    }
+
+    p {
+        margin-bottom: 16px;
+    }
 }
 
-.btn.btn-secondary {
-    background-color: $secondaryColor;
-    border-radius: 5px;
-    color: $whiteColor;
-}
+.text-page {
+    max-width: 700px;
 
-.btn.btn-secondary:hover {
-    border: 5px solid $secondaryColorLight;
-}
+    .lead {
+        margin-top: 12px;
+        font-size: 20px;
+    }
 
-.page-wrapper {
-    padding: 2rem 1rem;
-    background-color: $grayColorLight;
+    h2 {
+        margin: 36px 0 6px;
+    }
 
-    @media (max-width: $sm) {
-        padding: 2rem 0.2rem;
+    .btn {
+        margin-top: 14px;
     }
 }

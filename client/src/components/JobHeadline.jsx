@@ -1,90 +1,41 @@
-import {
-  FaExternalLinkAlt,
-  FaMapMarkerAlt,
-  FaRupeeSign,
-  FaSuitcase,
-  FaEdit,
-  FaTrash,
-} from "react-icons/fa";
-import { Link, useNavigate } from "react-router-dom";
-import moment from "moment";
+import { Link } from "react-router-dom";
 import { useAppContext } from "../context/appContext";
+import { cleanList, postedOn } from "../utils/format";
+import JobFacts from "./JobFacts";
 
 const JobHeadline = ({ job }) => {
-  let date = moment(job?.createdAt);
-  date = date.format("MMM Do, YYYY");
-  const { user, deleteJob, setJobFormData } = useAppContext();
+  const { user, deleteJob } = useAppContext();
+  const isOwner = user?.userRole === "client" && user._id === job.createdBy;
 
-  const navigate = useNavigate();
-
-  const handleJobEdit = () => {
-    setJobFormData(job);
-    navigate(`/client/dashboard/edit-job/${job?._id}`);
+  const handleDelete = () => {
+    if (window.confirm(`Delete "${job.position}"? This can't be undone.`)) {
+      deleteJob(job._id);
+    }
   };
 
   return (
-    <div className="job-headline-container">
-      <div className="job-header">
-        <div className="job-heading">
-          <div className="company-icon">
-            {job?.company.toString().charAt(0)}
-          </div>
-          <div className="job-column-heading">
-            <h3 className="job-position">{job?.position}</h3>
-            <h4 className="company-name">{job?.company}</h4>
-          </div>
-        </div>
-        <div className="action-btn-container">
-          {user?.userRole === "client" && user?._id === job?.createdBy ? (
-            <button
-              title="edit job"
-              className="action-btn"
-              onClick={handleJobEdit}
-            >
-              <FaEdit />
+    <li className="job-row">
+      <div className="job-row-main">
+        <h2>
+          <Link to={`/jobs/${job._id}`}>{job.position}</Link>
+        </h2>
+        <p className="company">{job.company}</p>
+        <JobFacts job={job} />
+        <p className="job-skills">{cleanList(job.skills).join(", ")}</p>
+      </div>
+      <div className="job-row-side">
+        <p className="salary">{job.salary}</p>
+        <p className="posted">Posted {postedOn(job.createdAt)}</p>
+        {isOwner && (
+          <div className="job-row-actions">
+            <Link to={`/client/dashboard/edit-job/${job._id}`}>Edit</Link>
+            <button type="button" onClick={handleDelete}>
+              Delete
             </button>
-          ) : null}
-          {user?.userRole === "client" && user?._id === job?.createdBy ? (
-            <button
-              title="delete job"
-              onClick={() => deleteJob(job?._id)}
-              className="action-btn"
-            >
-              <FaTrash />
-            </button>
-          ) : null}
-          <Link
-            to={`/jobs/${job?._id}`}
-            className="action-btn"
-            title="See more"
-          >
-            <FaExternalLinkAlt />
-          </Link>
-        </div>
+          </div>
+        )}
       </div>
-      <div className="job-details-container">
-        <div className="job-location">
-          <FaMapMarkerAlt />
-          <span>{job?.jobLocation}</span>
-        </div>
-        <div className="job-type">
-          <FaSuitcase />
-          <span>{job?.jobType}</span>
-        </div>
-        <div className="salary">
-          <FaRupeeSign />
-          <span>{job?.salary}</span>
-        </div>
-      </div>
-      <div className="skills-container">
-        {job?.skills.map((skill) => (
-          <span key={skill} className="skill">
-            {skill}
-          </span>
-        ))}
-      </div>
-      <div className="job-created-at">{date}</div>
-    </div>
+    </li>
   );
 };
 

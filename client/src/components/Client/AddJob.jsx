@@ -1,34 +1,34 @@
+import { useEffect } from "react";
 import AddJobForm from "../Form/AddJobForm";
 import { useAppContext } from "../../context/appContext";
+import { cleanList } from "../../utils/format";
 
 const AddJob = () => {
-  const { jobFormData, displayAlert, addJob } = useAppContext();
+  const { jobFormData, displayAlert, addJob, clearJobForm } = useAppContext();
+
+  useEffect(() => {
+    // Leftovers from a job that was opened for editing
+    if (jobFormData._id) clearJobForm();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    const { position, jobDescription, jobType, jobLocation } = jobFormData;
-    let { skills, salary } = jobFormData;
-    salary = `${salary} Lakh/Year INR`;
+    const { position, jobDescription, jobType, jobLocation, salary } = jobFormData;
+    const skills = cleanList(jobFormData.skills);
 
-    if (!position || !jobDescription || skills.length === 0 || !jobType) {
+    if (!position || !jobDescription || skills.length === 0 || !jobType || !jobLocation || !salary) {
       displayAlert();
-    } else {
-      const newJob = {
-        position,
-        jobDescription,
-        skills,
-        jobType,
-        salary,
-        jobLocation,
-      };
-      addJob(newJob);
+      return;
     }
+
+    addJob({ position, jobDescription, skills, jobType, jobLocation, salary: `${salary} Lakh/Year INR` });
   };
 
   return (
-    <div className="page-right-container">
-      <h2 className="page-right-title">Add Job</h2>
+    <div className="narrow">
+      <h1>Post a job</h1>
       <AddJobForm handleSubmit={handleSubmit} />
     </div>
   );
